@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programme PPL — 5 Séances</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+--black: #0a0a0a;
+--dark: #111111;
+--card: #1a1a1a;
+--border: #2a2a2a;
+--white: #f5f5f5;
+--muted: #888888;
+--push: #e85d04;
+--pull: #0077b6;
+--legs: #388e3c;
+--accent: #e85d04;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(--black);
+color: var(--white);
+font-family: 'Inter', sans-serif;
+min-height: 100vh;
+}
+
+/* HERO */
+.hero {
+background: linear-gradient(135deg, #0a0a0a 0%, #1a0800 100%);
+padding: 60px 20px 40px;
+text-align: center;
+border-bottom: 1px solid var(--border);
+position: relative;
+overflow: hidden;
+}
+.hero::before {
+content: 'PPL';
+position: absolute;
+font-family: 'Bebas Neue', sans-serif;
+font-size: 300px;
+color: rgba(232, 93, 4, 0.05);
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+pointer-events: none;
+letter-spacing: 20px;
+}
+.hero-label {
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 4px;
+text-transform: uppercase;
+color: var(--accent);
+margin-bottom: 12px;
+}
+.hero h1 {
+font-family: 'Bebas Neue', sans-serif;
+font-size: clamp(48px, 10vw, 100px);
+letter-spacing: 4px;
+line-height: 1;
+margin-bottom: 16px;
+}
+.hero h1 span { color: var(--accent); }
+.hero p {
+color: var(--muted);
+font-size: 14px;
+max-width: 500px;
+margin: 0 auto 32px;
+line-height: 1.7;
+}
+
+/* WEEK OVERVIEW */
+.week-bar {
+display: flex;
+justify-content: center;
+gap: 8px;
+flex-wrap: wrap;
+padding: 0 20px;
+}
+.day-chip {
+padding: 8px 18px;
+border-radius: 50px;
+font-size: 12px;
+font-weight: 600;
+letter-spacing: 1px;
+text-transform: uppercase;
+cursor: pointer;
+border: 1.5px solid transparent;
+transition: all 0.2s;
+}
+.day-chip.push { background: rgba(232,93,4,0.15); color: #e85d04; border-color: rgba(232,93,4,0.3); }
+.day-chip.pull { background: rgba(0,119,182,0.15); color: #0077b6; border-color: rgba(0,119,182,0.3); }
+.day-chip.legs { background: rgba(56,142,60,0.15); color: #4caf50; border-color: rgba(56,142,60,0.3); }
+.day-chip.rest { background: rgba(255,255,255,0.05); color: var(--muted); border-color: rgba(255,255,255,0.1); }
+.day-chip:hover:not(.rest) { transform: translateY(-2px); filter: brightness(1.2); }
+.day-chip.active { filter: brightness(1.3); transform: translateY(-2px); }
+
+/* NAV TABS */
+.tabs-container {
+position: sticky;
+top: 0;
+z-index: 100;
+background: rgba(10,10,10,0.95);
+backdrop-filter: blur(10px);
+border-bottom: 1px solid var(--border);
+padding: 0 20px;
+overflow-x: auto;
+scrollbar-width: none;
+}
+.tabs-container::-webkit-scrollbar { display: none; }
+.tabs {
+display: flex;
+gap: 0;
+min-width: max-content;
+max-width: 900px;
+margin: 0 auto;
+}
+.tab {
+padding: 16px 22px;
+font-size: 12px;
+font-weight: 600;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+cursor: pointer;
+border-bottom: 2px solid transparent;
+color: var(--muted);
+transition: all 0.2s;
+white-space: nowrap;
+}
+.tab:hover { color: var(--white); }
+.tab.push.active { color: var(--push); border-color: var(--push); }
+.tab.pull.active { color: #0099d9; border-color: #0099d9; }
+.tab.legs.active { color: #4caf50; border-color: #4caf50; }
+
+/* CONTENT */
+.content {
+max-width: 900px;
+margin: 0 auto;
+padding: 40px 20px 80px;
+}
+
+.session { display: none; }
+.session.active { display: block; }
+
+.session-header {
+display: flex;
+align-items: flex-end;
+gap: 16px;
+margin-bottom: 32px;
+padding-bottom: 24px;
+border-bottom: 1px solid var(--border);
+}
+.session-day {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 64px;
+line-height: 1;
+color: rgba(255,255,255,0.08);
+}
+.session-info {}
+.session-badge {
+display: inline-block;
+padding: 4px 12px;
+border-radius: 4px;
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 2px;
+text-transform: uppercase;
+margin-bottom: 8px;
+}
+.badge-push { background: rgba(232,93,4,0.2); color: var(--push); }
+.badge-pull { background: rgba(0,119,182,0.2); color: #0099d9; }
+.badge-legs { background: rgba(56,142,60,0.2); color: #4caf50; }
+.session-title {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 32px;
+letter-spacing: 2px;
+}
+.session-meta {
+color: var(--muted);
+font-size: 13px;
+margin-top: 4px;
+}
+
+/* EXERCISE GRID */
+.exercises-grid {
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+
+.exercise-card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 12px;
+overflow: hidden;
+display: grid;
+grid-template-columns: 180px 1fr;
+transition: border-color 0.2s;
+}
+.exercise-card:hover { border-color: #3a3a3a; }
+
+.exercise-img {
+position: relative;
+background: #111;
+overflow: hidden;
+}
+.exercise-img img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+opacity: 0.9;
+}
+.exercise-img .img-placeholder {
+width: 100%;
+height: 140px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 40px;
+background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+}
+.ex-number {
+position: absolute;
+top: 10px;
+left: 10px;
+width: 28px; height: 28px;
+border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+font-size: 11px; font-weight: 700;
+background: rgba(0,0,0,0.7);
+border: 1px solid rgba(255,255,255,0.2);
+}
+.push .ex-number { color: var(--push); }
+.pull .ex-number { color: #0099d9; }
+.legs .ex-number { color: #4caf50; }
+
+.exercise-body {
+padding: 18px 20px;
+}
+.exercise-name {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 20px;
+letter-spacing: 1px;
+margin-bottom: 6px;
+}
+.exercise-muscles {
+font-size: 11px;
+color: var(--muted);
+letter-spacing: 1px;
+text-transform: uppercase;
+margin-bottom: 12px;
+}
+.exercise-muscles span {
+display: inline-block;
+padding: 2px 8px;
+background: rgba(255,255,255,0.06);
+border-radius: 20px;
+margin-right: 4px;
+margin-bottom: 4px;
+}
+
+.sets-row {
+display: flex;
+gap: 12px;
+margin-bottom: 12px;
+flex-wrap: wrap;
+}
+.set-box {
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 8px 14px;
+border-radius: 8px;
+background: rgba(255,255,255,0.04);
+border: 1px solid var(--border);
+min-width: 70px;
+}
+.set-val {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 22px;
+letter-spacing: 1px;
+}
+.push .set-val { color: var(--push); }
+.pull .set-val { color: #0099d9; }
+.legs .set-val { color: #4caf50; }
+.set-label {
+font-size: 9px;
+color: var(--muted);
+letter-spacing: 1px;
+text-transform: uppercase;
+margin-top: 2px;
+}
+
+.exercise-tip {
+font-size: 12px;
+color: var(--muted);
+line-height: 1.6;
+border-left: 2px solid var(--border);
+padding-left: 10px;
+}
+.push .exercise-tip { border-color: rgba(232,93,4,0.4); }
+.pull .exercise-tip { border-color: rgba(0,153,217,0.4); }
+.legs .exercise-tip { border-color: rgba(76,175,80,0.4); }
+
+/* WARMUP */
+.warmup-box {
+background: rgba(255,255,255,0.03);
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 16px 20px;
+margin-bottom: 24px;
+display: flex;
+align-items: center;
+gap: 16px;
+}
+.warmup-icon { font-size: 28px; }
+.warmup-text h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.warmup-text p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+.exercise-card { grid-template-columns: 1fr; }
+.exercise-img .img-placeholder { height: 180px; }
+.exercise-img img { height: 180px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+<div class="hero-label">Programme Musculation</div>
+<h1>PUSH <span>·</span> PULL <span>·</span> LEGS</h1>
+<p>5 séances hebdomadaires structurées pour maximiser hypertrophie et force. Progression progressive, récupération optimisée.</p>
+
+<div class="week-bar">
+<div class="day-chip push" onclick="switchTab('j1')">Lun · Push</div>
+<div class="day-chip pull" onclick="switchTab('j2')">Mar · Pull</div>
+<div class="day-chip legs" onclick="switchTab('j3')">Mer · Legs</div>
+<div class="day-chip rest">Jeu · Repos</div>
+<div class="day-chip push" onclick="switchTab('j4')">Ven · Push</div>
+<div class="day-chip pull" onclick="switchTab('j5')">Sam · Pull</div>
+<div class="day-chip legs" onclick="switchTab('j6')">Dim · Legs</div>
+</div>
+</div>
+
+<div class="tabs-container">
+<div class="tabs">
+<div class="tab push active" onclick="switchTab('j1')">J1 · Push A</div>
+<div class="tab pull" onclick="switchTab('j2')">J2 · Pull A</div>
+<div class="tab legs" onclick="switchTab('j3')">J3 · Legs A</div>
+<div class="tab push" onclick="switchTab('j4')">J4 · Push B</div>
+<div class="tab pull" onclick="switchTab('j5')">J5 · Pull B</div>
+<div class="tab legs" onclick="switchTab('j6')">J6 · Legs B</div>
+</div>
+</div>
+
+<div class="content">
+
+<!-- =================== J1 PUSH A =================== -->
+<div class="session push active" id="j1">
+<div class="session-header">
+<div class="session-day">J1</div>
+<div class="session-info">
+<div class="session-badge badge-push">PUSH — Pousser</div>
+<div class="session-title">LUNDI · Poitrine / Épaules / Triceps A</div>
+<div class="session-meta">6 exercices · ~70 min · Charge lourde / Hypertrophie</div>
+</div>
+</div>
+<div class="warmup-box">
+<div class="warmup-icon">🔥</div>
+<div class="warmup-text">
+<h4>Échauffement (10 min)</h4>
+<p>5 min cardio léger + rotations d'épaules + pompes lentes × 15 + bande de résistance épaules × 20.</p>
+</div>
+</div>
+<div class="exercises-grid">
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Bench_press_2.jpg/640px-Bench_press_2.jpg" alt="Développé couché" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🏋️</div>
+<div class="ex-number">01</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Développé Couché Barre</div>
+<div class="exercise-muscles"><span>Pectoraux</span><span>Avant-bras</span><span>Triceps</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">6–8</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">2–3</div><div class="set-label">Min repos</div></div>
+</div>
+<div class="exercise-tip">Omoplates rétractées, pieds à plat. Descendre la barre jusqu'au bas du sternum. Pousser explosif, contrôle descente (2 sec).</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Decline_bench_press.jpg/640px-Decline_bench_press.jpg" alt="Développé incliné" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">💪</div>
+<div class="ex-number">02</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Développé Incliné Haltères</div>
+<div class="exercise-muscles"><span>Pecto supérieur</span><span>Deltoïde ant.</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">8–10</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">90</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Banc à 30–45°. Haltères alignés avec les pectoraux. Maximise l'étirement en bas. Excellente alternative au développé incliné barre.</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Overhead_press.jpg/640px-Overhead_press.jpg" alt="Développé militaire" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🔝</div>
+<div class="ex-number">03</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Développé Militaire Barre</div>
+<div class="exercise-muscles"><span>Deltoïdes</span><span>Triceps</span><span>Core</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">6–8</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">2</div><div class="set-label">Min repos</div></div>
+</div>
+<div class="exercise-tip">Debout ou assis. Gainage core obligatoire. Prise légèrement plus large que les épaules. Pousser la barre dans l'axe du crâne, pas devant.</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Dumbbell_lateral_raise.jpg/640px-Dumbbell_lateral_raise.jpg" alt="Élévations latérales" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">↔️</div>
+<div class="ex-number">04</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Élévations Latérales Haltères</div>
+<div class="exercise-muscles"><span>Deltoïde lat.</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">12–15</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Légère flexion du coude. Monter jusqu'à l'horizontale, pouce légèrement baissé (vider une bouteille). Contrôle total, ne pas balancer.</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Dips_at_the_park.jpg/640px-Dips_at_the_park.jpg" alt="Dips" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">⬇️</div>
+<div class="ex-number">05</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Dips Triceps (barres parallèles)</div>
+<div class="exercise-muscles"><span>Triceps</span><span>Pectoraux</span><span>Deltoïdes</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">8–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">90</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Corps vertical, coudes proches du corps = focus triceps. Descendre jusqu'à 90°. Ajouter du poids sur ceinture si trop facile.</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Skull_crushers.jpg/640px-Skull_crushers.jpg" alt="Skull crushers" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">💀</div>
+<div class="ex-number">06</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Skull Crushers (EZ Bar)</div>
+<div class="exercise-muscles"><span>Triceps chef long</span><span>Triceps lat.</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">10–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Couché sur banc, amener la barre vers le front en fléchissant les coudes. Coudes fixes, ne pas écarter. Finir par une extension complète.</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- =================== J2 PULL A =================== -->
+<div class="session pull" id="j2">
+<div class="session-header">
+<div class="session-day">J2</div>
+<div class="session-info">
+<div class="session-badge badge-pull">PULL — Tirer</div>
+<div class="session-title">MARDI · Dos / Biceps A</div>
+<div class="session-meta">6 exercices · ~65 min · Force dorsale & épaisseur</div>
+</div>
+</div>
+<div class="warmup-box">
+<div class="warmup-icon">🔥</div>
+<div class="warmup-text">
+<h4>Échauffement (10 min)</h4>
+<p>5 min rameur + rotations épaules + facepulls légers × 20 + tractions assistées × 10.</p>
+</div>
+</div>
+<div class="exercises-grid">
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Deadlift_1.jpg/640px-Deadlift_1.jpg" alt="Soulevé de terre" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🏋️</div>
+<div class="ex-number">01</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Soulevé de Terre (Deadlift)</div>
+<div class="exercise-muscles"><span>Dos complet</span><span>Ischio</span><span>Fessiers</span><span>Trapèzes</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">5</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Min repos</div></div>
+</div>
+<div class="exercise-tip">Dos plat, barre au-dessus des pieds (milieu). Prise en pronation. Pousser le sol vers le bas, pas tirer la barre. Hanches et épaules montent ensemble.</div>
+</div>
+</div>
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/PullUps.jpg/640px-PullUps.jpg" alt="Tractions" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">⬆️</div>
+<div class="ex-number">02</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Tractions Pronation (Pull-ups)</div>
+<div class="exercise-muscles"><span>Grand dorsal</span><span>Biceps</span><span>Rhomboïdes</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">6–10</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">2</div><div class="set-label">Min repos</div></div>
+</div>
+<div class="exercise-tip">Prise légèrement plus large que les épaules. Menton au-dessus de la barre. Descendre en contrôle total. Utiliser bande si besoin.</div>
+</div>
+</div>
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Barbell_Row.jpg/640px-Barbell_Row.jpg" alt="Rowing barre" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">↩️</div>
+<div class="ex-number">03</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Rowing Barre Penché</div>
+<div class="exercise-muscles"><span>Dos épais</span><span>Trapèzes</span><span>Biceps</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">8–10</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">90</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Torse quasi horizontal (30–45°), dos plat. Tirer vers le nombril, coudes serrés. Rétracter les omoplates en haut. Ne pas arrondir le bas du dos.</div>
+</div>
+</div>
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Seated_cable_row.jpg/640px-Seated_cable_row.jpg" alt="Tirage câble" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🔗</div>
+<div class="ex-number">04</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Tirage Horizontal Câble Assis</div>
+<div class="exercise-muscles"><span>Grand dorsal</span><span>Rhomboïdes</span><span>Biceps</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">10–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">90</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Corps droit, légère lordose naturelle. Tirer vers le ventre, coudes rasent les côtes. Contrôle sur le retour, étirer le dos complètement.</div>
+</div>
+</div>
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Barbell_curl.jpg/640px-Barbell_curl.jpg" alt="Curl barre" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">💪</div>
+<div class="ex-number">05</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Curl Barre Droite / EZ</div>
+<div class="exercise-muscles"><span>Biceps</span><span>Brachial</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">8–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Coudes fixes contre le corps. Monter jusqu'au bout, descendre en contrôle (3 sec). Ne pas balancer les épaules. Supination complète en haut.</div>
+</div>
+</div>
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Face_Pull_Exercise.jpg/640px-Face_Pull_Exercise.jpg" alt="Face pulls" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🎯</div>
+<div class="ex-number">06</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Face Pulls (câble corde)</div>
+<div class="exercise-muscles"><span>Deltoïde post.</span><span>Trapèzes</span><span>Coiffe rotateurs</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">15–20</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Câble à hauteur de la tête. Tirer vers le visage, coudes haut. Rotation externe en fin de mouvement. Incontournable pour la santé des épaules.</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- =================== J3 LEGS A =================== -->
+<div class="session legs" id="j3">
+<div class="session-header">
+<div class="session-day">J3</div>
+<div class="session-info">
+<div class="session-badge badge-legs">LEGS — Jambes</div>
+<div class="session-title">MERCREDI · Quadriceps / Ischio / Mollets A</div>
+<div class="session-meta">6 exercices · ~75 min · Séance la plus difficile — courage !</div>
+</div>
+</div>
+<div class="warmup-box">
+<div class="warmup-icon">🔥</div>
+<div class="warmup-text">
+<h4>Échauffement (10–12 min)</h4>
+<p>5 min vélo + leg swings + squats bodyweight × 20 + fentes × 10 chaque jambe.</p>
+</div>
+</div>
+<div class="exercises-grid">
+
+<div class="exercise-card legs">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Barbell_squat.jpg/640px-Barbell_squat.jpg" alt="Squat" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🏋️</div>
+<div class="ex-number">01</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Squat Barre (Back Squat)</div>
+<div class="exercise-muscles"><span>Quadriceps</span><span>Fessiers</span><span>Ischio</span><span>Core</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">5</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">5</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Min repos</div></div>
+</div>
+<div class="exercise-tip">Barre sur les trapèzes. Pieds à largeur d'épaules, légèrement ouverts. Descendre sous le parallèle, genoux dans l'axe des orteils. Dos droit, regard droit devant.</div>
+</div>
+</div>
+
+<div class="exercise-card legs">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Leg_press.jpg/640px-Leg_press.jpg" alt="Leg press" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🦵</div>
+<div class="ex-number">02</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Leg Press Machine</div>
+<div class="exercise-muscles"><span>Quadriceps</span><span>Fessiers</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">10–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">90</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Pieds hauts sur la plateforme = fessiers. Pieds bas = quadriceps. Ne pas verrouiller les genoux en extension. Amplitude complète, bas du dos collé au siège.</div>
+</div>
+</div>
+
+<div class="exercise-card legs">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Romanian_Deadlift.jpg/640px-Romanian_Deadlift.jpg" alt="Romanian deadlift" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">📉</div>
+<div class="ex-number">03</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Romanian Deadlift (RDL)</div>
+<div class="exercise-muscles"><span>Ischio-jambiers</span><span>Fessiers</span><span>Bas du dos</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">8–10</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">2</div><div class="set-label">Min repos</div></div>
+</div>
+<div class="exercise-tip">Jambes quasi tendues, descendre la barre le long des jambes, hanches en arrière. Sentir l'étirement des ischio. Revenir en contractant les fessiers.</div>
+</div>
+</div>
+
+<div class="exercise-card legs">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Leg_extension.jpg/640px-Leg_extension.jpg" alt="Leg extension" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🔄</div>
+<div class="ex-number">04</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Leg Extension Machine</div>
+<div class="exercise-muscles"><span>Quadriceps</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">12–15</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Contraction max en haut, tenir 1 sec. Descendre lentement (3 sec). Éviter si douleur rotulienne. Idéal en finisher post-squat.</div>
+</div>
+</div>
+
+<div class="exercise-card legs">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Leg_Curl_Machine.jpg/640px-Leg_Curl_Machine.jpg" alt="Leg curl" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🔃</div>
+<div class="ex-number">05</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Leg Curl Couché</div>
+<div class="exercise-muscles"><span>Ischio-jambiers</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">10–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Hanches plaquées sur le banc. Contracter les ischio à fond en haut. Étirer complètement en bas. Variante : assis (leg curl assis = plus d'étirement).</div>
+</div>
+</div>
+
+<div class="exercise-card legs">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Calf_raise.jpg/640px-Calf_raise.jpg" alt="Mollets" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">👟</div>
+<div class="ex-number">06</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Élévations sur Pointes (Mollets)</div>
+<div class="exercise-muscles"><span>Gastrocnémiens</span><span>Soléaire</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">15–20</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Amplitude complète : descendre en étirement max, monter et tenir 2 sec en haut. Machine ou barre sur épaules. Les mollets nécessitent un volume élevé.</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- =================== J4 PUSH B =================== -->
+<div class="session push" id="j4">
+<div class="session-header">
+<div class="session-day">J4</div>
+<div class="session-info">
+<div class="session-badge badge-push">PUSH — Pousser</div>
+<div class="session-title">VENDREDI · Poitrine / Épaules / Triceps B</div>
+<div class="session-meta">6 exercices · ~65 min · Charges modérées, reps élevées</div>
+</div>
+</div>
+<div class="warmup-box">
+<div class="warmup-icon">🔥</div>
+<div class="warmup-text">
+<h4>Échauffement (10 min)</h4>
+<p>5 min cardio + rotations épaules + pompes × 20 + cable crossover léger × 15.</p>
+</div>
+</div>
+<div class="exercises-grid">
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Dumbbell_chest_press.jpg/640px-Dumbbell_chest_press.jpg" alt="Développé haltères" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🏋️</div>
+<div class="ex-number">01</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Développé Couché Haltères</div>
+<div class="exercise-muscles"><span>Pectoraux</span><span>Triceps</span><span>Deltoïdes ant.</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">10–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">90</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Amplitude supérieure à la barre : descendre en étirement max. Haltères parallèles ou légèrement tournés en haut. Parfait pour corriger les asymétries.</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Cable_crossover.jpg/640px-Cable_crossover.jpg" alt="Cable crossover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">✂️</div>
+<div class="ex-number">02</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Cable Crossover (Câbles croisés)</div>
+<div class="exercise-muscles"><span>Pectoraux (contraction)</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">12–15</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Tension constante. Croiser les mains en bas pour maximiser la contraction. Câbles hauts = pecto inférieur. Câbles bas = pecto supérieur.</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Dumbbell_shoulder_press.jpg/640px-Dumbbell_shoulder_press.jpg" alt="Développé haltères épaules" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🔝</div>
+<div class="ex-number">03</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Développé Épaules Haltères Assis</div>
+<div class="exercise-muscles"><span>Deltoïdes</span><span>Triceps</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">10–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">90</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Dos dossier droit. Haltères à hauteur des oreilles en bas. Pousser vers le haut sans verrouiller les coudes. Variante neutre ou pronation selon confort.</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Arnold_Press.jpg/640px-Arnold_Press.jpg" alt="Arnold press" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🌀</div>
+<div class="ex-number">04</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Arnold Press</div>
+<div class="exercise-muscles"><span>3 chefs deltoïdes</span><span>Coiffe rotateurs</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">10–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Partir paumes face à soi, rotation externe en montant. Sollicite les 3 faisceaux des deltoïdes. Mouvement popularisé par Arnold Schwarzenegger.</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Tricep_pushdown.jpg/640px-Tricep_pushdown.jpg" alt="Pushdown" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">⬇️</div>
+<div class="ex-number">05</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Triceps Pushdown Câble (corde)</div>
+<div class="exercise-muscles"><span>Triceps (3 chefs)</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">12–15</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Coudes fixes contre les côtes. Avec la corde : écarter les mains en bas pour maximiser la contraction. Tenir 1 sec en extension complète.</div>
+</div>
+</div>
+
+<div class="exercise-card push">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Overhead_tricep_extension.jpg/640px-Overhead_tricep_extension.jpg" alt="Extension triceps" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">💥</div>
+<div class="ex-number">06</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Extension Triceps au-dessus de la Tête</div>
+<div class="exercise-muscles"><span>Triceps chef long</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">3</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">10–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">60</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Haltère ou câble au-dessus de la tête, fléchir derrière la nuque. Coudes fixes et serrés. Étirement max en bas = excellent pour le chef long.</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- =================== J5 PULL B =================== -->
+<div class="session pull" id="j5">
+<div class="session-header">
+<div class="session-day">J5</div>
+<div class="session-info">
+<div class="session-badge badge-pull">PULL — Tirer</div>
+<div class="session-title">SAMEDI · Dos / Biceps B</div>
+<div class="session-meta">6 exercices · ~65 min · Largeur dorsale & biceps peak</div>
+</div>
+</div>
+<div class="warmup-box">
+<div class="warmup-icon">🔥</div>
+<div class="warmup-text">
+<h4>Échauffement (10 min)</h4>
+<p>5 min elliptique + rotations + tirage poitrine léger × 15 + face pulls × 15.</p>
+</div>
+</div>
+<div class="exercises-grid">
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Lat_pulldown.jpg/640px-Lat_pulldown.jpg" alt="Tirage poulie" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">⬇️</div>
+<div class="ex-number">01</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Tirage Poulie Haute (Lat Pulldown)</div>
+<div class="exercise-muscles"><span>Grand dorsal</span><span>Biceps</span><span>Rhomboïdes</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">8–10</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">90</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Tirer vers le haut du sternum, pas derrière la nuque ! Cambrer légèrement. Contrôle en remontant, étirer les dorsaux complètement. Prise pronation large.</div>
+</div>
+</div>
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/One-arm_dumbbell_row.jpg/640px-One-arm_dumbbell_row.jpg" alt="Rowing haltère" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🔄</div>
+<div class="ex-number">02</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">Rowing Haltère 1 Bras</div>
+<div class="exercise-muscles"><span>Grand dorsal</span><span>Trapèze moyen</span><span>Biceps</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">10–12</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">90</div><div class="set-label">Sec repos</div></div>
+</div>
+<div class="exercise-tip">Un genou et une main sur le banc. Tirer le coude vers le plafond, pas vers l'arrière. Rotation légère du torse en haut. Amplitude maximale des deux côtés.</div>
+</div>
+</div>
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/T-bar_row.jpg/640px-T-bar_row.jpg" alt="T-bar row" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🅃</div>
+<div class="ex-number">03</div>
+</div>
+<div class="exercise-body">
+<div class="exercise-name">T-Bar Row (Rowing barre T)</div>
+<div class="exercise-muscles"><span>Dos épais</span><span>Trapèzes inf.</span><span>Biceps</span></div>
+<div class="sets-row">
+<div class="set-box"><div class="set-val">4</div><div class="set-label">Séries</div></div>
+<div class="set-box"><div class="set-val">8–10</div><div class="set-label">Reps</div></div>
+<div class="set-box"><div class="set-val">2</div><div class="set-label">Min repos</div></div>
+</div>
+<div class="exercise-tip">Excellent pour l'épaisseur du dos. Corps à 45°, dos plat. Tirer vers la poitrine, coudes proches du corps. Rétracter fort les omoplates en haut.</div>
+</div>
+</div>
+
+<div class="exercise-card pull">
+<div class="exercise-img">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Straight_arm_pulldown.jpg/640px-Straight_arm_pulldown.jpg" alt="Pullover câble" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="img-placeholder" style="display:none">🌊</div>
+<div class="ex-number">04</div>
+</div>
